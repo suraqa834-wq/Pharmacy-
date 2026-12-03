@@ -3,384 +3,662 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Al-Shifa Medical Store — VVIP Smart Galla & Khata</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
+<title>Pharmacy POS, Stock & Subscription Desk</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #07111c;
-    --card: #0f1e2e;
-    --card-2: #162b42;
-    --line: #233f5e;
-    --txt: #f8fafc;
-    --mut: #94a3b8;
+    --bg: #0b1117;
+    --surface: #121b24;
+    --surface-2: #192633;
+    --border: #273b4f;
+    --text: #f8fafc;
+    --muted: #94a3b8;
     --teal: #14b8a6;
-    --grn: #22c55e;
-    --blu: #38bdf8;
-    --red: #f43f5e;
-    --gld: #eab308;
+    --teal-dark: #0f766e;
+    --emerald: #10b981;
+    --sky: #38bdf8;
+    --amber: #f59e0b;
+    --rose: #f43f5e;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
-  body { background: var(--bg); color: var(--txt); min-height: 100vh; padding-bottom: 32px; }
+  body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 40px; }
 
-  .top {
-    background: var(--card); border-bottom: 1px solid var(--line);
-    padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
-    position: sticky; top: 0; z-index: 30;
+  /* Subscription Expired / Lock Screen */
+  .lock-screen {
+    position: fixed; inset: 0; background: rgba(7, 11, 16, 0.97);
+    z-index: 200; display: none; align-items: center; justify-content: center; padding: 18px;
   }
-  .shop h1 { font-size: 1rem; font-weight: 800; color: var(--teal); }
-  .shop p { font-size: 0.7rem; color: var(--mut); }
-  .top-r { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
-  .pill {
-    background: var(--card-2); border: 1px solid var(--line);
-    padding: 4px 9px; border-radius: 999px; font-size: 0.72rem; color: var(--gld); font-weight: 700;
+  .lock-screen.active { display: flex; }
+  .lock-card {
+    background: linear-gradient(180deg, #14202c 0%, #0f1720 100%);
+    border: 1px solid rgba(20, 184, 166, 0.45);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    border-radius: 18px; max-width: 470px; width: 100%; padding: 26px 22px; text-align: center;
   }
+  .lock-pill {
+    display: inline-block; background: rgba(244, 63, 94, 0.14); color: var(--rose);
+    border: 1px solid rgba(244, 63, 94, 0.35); border-radius: 999px;
+    padding: 4px 12px; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.4px; margin-bottom: 12px;
+  }
+  .lock-card h2 { color: var(--text); font-size: 1.24rem; font-weight: 800; margin-bottom: 10px; line-height: 1.35; }
+  .lock-card p { color: var(--muted); font-size: 0.86rem; margin-bottom: 14px; line-height: 1.55; }
+  .upgrade-box {
+    background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
+    padding: 13px; margin-bottom: 16px;
+  }
+  .upgrade-box small { display: block; color: var(--muted); font-size: 0.72rem; margin-bottom: 4px; }
+  .upgrade-box strong { display: block; color: var(--teal); font-size: 1.05rem; font-weight: 800; letter-spacing: 0.3px; }
+
+  header {
+    background: linear-gradient(135deg, #0b1117 0%, #132230 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 16px;
+    display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+    position: sticky; top: 0; z-index: 40;
+  }
+  .brand h1 { font-size: 1.05rem; font-weight: 800; color: var(--teal); letter-spacing: 0.3px; }
+  .brand p { font-size: 0.72rem; color: var(--muted); }
+  .hdr-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .sub-badge {
+    background: var(--surface-2); border: 1px solid var(--border);
+    padding: 5px 10px; border-radius: 999px; font-size: 0.73rem; font-weight: 700; color: var(--teal);
+  }
+  .sub-badge.locked { border-color: var(--rose); color: var(--rose); }
+
   .btn {
-    border: none; border-radius: 8px; padding: 7px 11px; font-weight: 800;
-    cursor: pointer; font-size: 0.78rem; transition: 0.12s;
+    padding: 7px 12px; border: none; border-radius: 8px; font-weight: 700;
+    cursor: pointer; font-size: 0.78rem; transition: 0.15s;
   }
-  .b-teal { background: var(--teal); color: #031f1c; }
-  .b-grn { background: var(--grn); color: #04210f; }
-  .b-blu { background: var(--blu); color: #041926; }
-  .b-red { background: var(--red); color: #fff; }
-  .b-gh { background: var(--card-2); color: var(--txt); border: 1px solid var(--line); }
+  .btn-teal { background: var(--teal); color: #041d1a; }
+  .btn-teal:hover { background: var(--teal-dark); color: #fff; }
+  .btn-emerald { background: var(--emerald); color: #052218; }
+  .btn-sky { background: var(--sky); color: #051926; }
+  .btn-amber { background: var(--amber); color: #1f1402; }
+  .btn-rose { background: var(--rose); color: #fff; }
+  .btn-ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+  .btn-ghost:hover { border-color: var(--teal); }
 
-  .wrap { max-width: 1040px; margin: 12px auto; padding: 0 10px; }
+  .wrap { max-width: 1160px; margin: 14px auto; padding: 0 12px; }
 
-  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
-  @media(max-width: 650px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
-  .kpi { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; }
-  .kpi small { font-size: 0.68rem; color: var(--mut); display: block; }
-  .kpi strong { font-size: 1.12rem; font-weight: 800; margin-top: 2px; display: block; }
-  .c-t { color: var(--teal); }
-  .c-g { color: var(--grn); }
-  .c-b { color: var(--blu); }
-  .c-r { color: var(--red); }
-
-  .main { display: grid; grid-template-columns: 1.2fr 1fr; gap: 12px; }
-  @media(max-width: 800px) { .main { grid-template-columns: 1fr; } }
-
-  .box { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
-  .box-h { font-size: 0.88rem; font-weight: 800; color: var(--teal); margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
-
-  .tags { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 8px; }
-  .tag-btn {
-    background: var(--card-2); border: 1px solid var(--line); color: var(--txt);
-    border-radius: 8px; padding: 6px 4px; font-size: 0.72rem; font-weight: 700; cursor: pointer; text-align: center;
+  .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
+  @media(max-width: 720px) { .kpi-row { grid-template-columns: repeat(2, 1fr); } }
+  .kpi {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 11px; padding: 11px 12px;
   }
-  .tag-btn.sel { border-color: var(--teal); background: #1a3754; color: var(--teal); }
+  .kpi small { font-size: 0.69rem; color: var(--muted); display: block; text-transform: uppercase; letter-spacing: 0.4px; }
+  .kpi strong { font-size: 1.15rem; font-weight: 800; margin-top: 4px; display: block; }
+  .c-teal { color: var(--teal); }
+  .c-em { color: var(--emerald); }
+  .c-sky { color: var(--sky); }
+  .c-rose { color: var(--rose); }
 
-  .amt-inp {
-    width: 100%; background: var(--bg); border: 2px solid var(--line); color: var(--gld);
-    font-size: 1.35rem; font-weight: 800; padding: 9px 12px; border-radius: 10px; margin-bottom: 8px;
+  .grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 14px; }
+  @media(max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+  .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 13px; padding: 14px; }
+  .panel-hdr {
+    display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;
+    font-size: 0.92rem; font-weight: 800; color: var(--teal);
   }
-  .amt-inp:focus { outline: none; border-color: var(--teal); }
 
-  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+  .quick-pills { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
+  @media(max-width: 520px) { .quick-pills { grid-template-columns: repeat(2, 1fr); } }
+  .pill-btn {
+    background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+    border-radius: 8px; padding: 7px 6px; font-size: 0.73rem; font-weight: 700; cursor: pointer; text-align: center;
+  }
+  .pill-btn.active { border-color: var(--teal); background: #102a2d; color: var(--teal); }
+
+  .form-box {
+    background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 11px; margin-bottom: 10px;
+  }
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+  .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+  @media(max-width: 560px) { .row-2, .row-3 { grid-template-columns: 1fr; } }
+
   input, select {
-    background: var(--bg); border: 1px solid var(--line); color: var(--txt);
-    padding: 8px 9px; border-radius: 8px; font-size: 0.82rem; width: 100%;
+    background: var(--surface); border: 1px solid var(--border); color: var(--text);
+    padding: 8px 10px; border-radius: 8px; font-size: 0.82rem; width: 100%;
   }
+  input:focus, select:focus { outline: none; border-color: var(--teal); }
 
-  .pay-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 6px; }
-  .pay-btn {
-    padding: 11px 6px; border: none; border-radius: 9px; font-weight: 800;
-    font-size: 0.82rem; cursor: pointer; text-align: center;
+  .calc-strip {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px;
   }
+  .calc-box {
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px;
+  }
+  .calc-box small { font-size: 0.68rem; color: var(--muted); display: block; }
+  .calc-box strong { font-size: 0.98rem; font-weight: 800; margin-top: 2px; display: block; }
 
-  .wapsi-bar {
-    background: var(--bg); border: 1px solid var(--line); border-radius: 8px;
-    padding: 7px 10px; display: flex; justify-content: space-between; align-items: center;
-    margin-bottom: 8px; font-size: 0.8rem;
+  .filter-bar { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+  .f-btn {
+    background: var(--surface-2); border: 1px solid var(--border); color: var(--muted);
+    padding: 4px 9px; border-radius: 999px; font-size: 0.71rem; font-weight: 700; cursor: pointer;
   }
-  .wapsi-bar strong { color: var(--grn); font-size: 1rem; }
+  .f-btn.active { background: var(--teal); color: #041d1a; border-color: var(--teal); }
 
   table { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
-  th { text-align: left; color: var(--mut); padding: 6px; border-bottom: 1px solid var(--line); font-size: 0.7rem; }
-  td { padding: 7px 6px; border-bottom: 1px solid rgba(35,63,94,0.55); }
-  .bdg { padding: 2px 7px; border-radius: 999px; font-size: 0.68rem; font-weight: 700; }
-  .bg-c { background: rgba(34,197,94,0.16); color: var(--grn); }
-  .bg-o { background: rgba(56,189,248,0.16); color: var(--blu); }
-  .bg-u { background: rgba(244,63,94,0.16); color: var(--red); }
+  th { text-align: left; color: var(--muted); padding: 6px; border-bottom: 1px solid var(--border); font-size: 0.7rem; }
+  td { padding: 8px 6px; border-bottom: 1px solid rgba(39,59,79,0.55); vertical-align: top; }
+  .tag { padding: 2px 7px; border-radius: 999px; font-size: 0.67rem; font-weight: 700; display: inline-block; }
+  .t-paid { background: rgba(16,185,129,0.16); color: var(--emerald); }
+  .t-credit { background: rgba(244,63,94,0.16); color: var(--rose); }
+  .t-stock { background: rgba(56,189,248,0.16); color: var(--sky); }
 
-  .mdl-bg {
-    position: fixed; inset: 0; background: rgba(2,7,14,0.85);
-    display: none; align-items: center; justify-content: center; padding: 12px; z-index: 90;
+  /* Admin Modal */
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(4,7,12,0.86);
+    display: none; align-items: center; justify-content: center; padding: 12px; z-index: 250;
   }
-  .mdl-bg.open { display: flex; }
-  .mdl {
-    background: var(--card); border: 1px solid var(--teal); border-radius: 12px;
-    width: 100%; max-width: 640px; max-height: 86vh; overflow-y: auto; padding: 15px;
+  .modal-bg.open { display: flex; }
+  .modal {
+    background: var(--surface); border: 1px solid var(--teal); border-radius: 14px;
+    width: 100%; max-width: 740px; max-height: 88vh; overflow-y: auto; padding: 16px;
   }
-  .tabs { display: flex; gap: 6px; margin-bottom: 10px; border-bottom: 1px solid var(--line); padding-bottom: 8px; }
-  .tab { background: var(--card-2); color: var(--mut); border: none; padding: 6px 10px; border-radius: 6px; font-size: 0.74rem; font-weight: 700; cursor: pointer; }
-  .tab.act { background: var(--teal); color: #031f1c; }
+  .tabs { display: flex; gap: 6px; margin-bottom: 12px; border-bottom: 1px solid var(--border); padding-bottom: 8px; flex-wrap: wrap; }
+  .tab { background: var(--surface-2); color: var(--muted); border: none; padding: 6px 11px; border-radius: 7px; font-size: 0.75rem; font-weight: 700; cursor: pointer; }
+  .tab.active { background: var(--teal); color: #041d1a; }
   .pane { display: none; }
-  .pane.act { display: block; }
+  .pane.active { display: block; }
+  .ctrl-card {
+    background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 10px;
+  }
 </style>
 </head>
 <body>
 
-<div class="top">
-  <div class="shop">
-    <h1>AL-SHIFA MEDICAL STORE</h1>
-    <p>VVIP Local Rush Galla • Bina Dawai Likhe Tez Hisab</p>
-  </div>
-  <div class="top-r">
-    <span class="pill" id="clk">24h: 23:59:59</span>
-    <button class="btn b-gh" onclick="openAdm()">Admin Panel</button>
+<!-- Subscription Lock Screen -->
+<div class="lock-screen" id="lockOverlay">
+  <div class="lock-card">
+    <span class="lock-pill">ACCESS LOCKED</span>
+    <h2>آپ کی سبسکرپشن ختم ہو گئی ہے</h2>
+    <p>اس فارمیسی سسٹم کا ٹائمر یا سبسکرپشن پیریڈ مکمل ہو چکا ہے یا لاک فعال کر دیا گیا ہے۔</p>
+    <div class="upgrade-box">
+      <small>سبسکرپشن تجدید / اپ گریڈ کے لیے رابطہ کریں</small>
+      <strong>03231224080 پر میسج کریں فار اپ گریڈ</strong>
+    </div>
+    <button class="btn btn-teal" onclick="openAdmin()">Admin Panel Se Unlock Karein</button>
   </div>
 </div>
+
+<header>
+  <div class="brand">
+    <h1>PHARMACY POS & MEDICAL STOCK DESK</h1>
+    <p>Medicine Billing, Batch Expiry & Subscription Control</p>
+  </div>
+  <div class="hdr-right">
+    <span class="sub-badge" id="subStatusPill">Timer: 24:00:00 • Active</span>
+    <button class="btn btn-ghost" onclick="openAdmin()">Admin Panel</button>
+  </div>
+</header>
 
 <div class="wrap">
-  <div class="kpis">
-    <div class="kpi"><small>Aaj Ka Galla</small><strong class="c-t" id="kTot">Rs. 0</strong></div>
-    <div class="kpi"><small>Cash Hath Mein</small><strong class="c-g" id="kCash">Rs. 0</strong></div>
-    <div class="kpi"><small>Online (EP/JC)</small><strong class="c-b" id="kOnl">Rs. 0</strong></div>
-    <div class="kpi"><small>Udhaar / Khata</small><strong class="c-r" id="kUdh">Rs. 0</strong></div>
+  <div class="kpi-row">
+    <div class="kpi"><small>Today Medicine Sales</small><strong class="c-teal" id="kSales">Rs. 0</strong></div>
+    <div class="kpi"><small>Cash / Paid Received</small><strong class="c-em" id="kPaid">Rs. 0</strong></div>
+    <div class="kpi"><small>Estimated Profit</small><strong class="c-sky" id="kProfit">Rs. 0</strong></div>
+    <div class="kpi"><small>Credit / Udhar Due</small><strong class="c-rose" id="kCredit">Rs. 0</strong></div>
   </div>
 
-  <div class="main">
-    <div class="box">
-      <div class="box-h">
-        <span>Rush Entry (Bas Rs. Likho & Dabao)</span>
-        <button class="btn b-gh" style="padding:3px 8px; font-size:0.68rem;" onclick="resetBox()">Saaf</button>
+  <div class="grid">
+    <div class="panel">
+      <div class="panel-hdr">
+        <span>Nayi Medicine Bill / Stock Entry</span>
+        <button class="btn btn-ghost" style="padding:4px 8px; font-size:0.7rem;" onclick="clearInputs()">Clear</button>
       </div>
 
-      <div class="tags" id="tagBar">
-        <button class="tag-btn sel" onclick="pickTag('Counter Sale', this)">💊 Counter</button>
-        <button class="tag-btn" onclick="pickTag('Baby / Care', this)">🍼 Baby</button>
-        <button class="tag-btn" onclick="pickTag('Inj / Drip', this)">🩺 Drip/Inj</button>
-        <button class="tag-btn" onclick="pickTag('Direct Rs.', this)">💵 Direct</button>
+      <div class="quick-pills">
+        <button class="pill-btn active" onclick="selectType('Tablet / Capsule', this)">Tablet / Cap</button>
+        <button class="pill-btn" onclick="selectType('Syrup / Injection', this)">Syrup / Inj</button>
+        <button class="pill-btn" onclick="selectType('Surgical / Care', this)">Surgical / Care</button>
+        <button class="pill-btn" onclick="selectType('Stock Inflow', this)">Stock Inflow</button>
       </div>
 
-      <input type="number" class="amt-inp" id="amtInp" placeholder="Raqam Rs. (e.g. 450)" min="1" onkeydown="if(event.key==='Enter') fastSave('Cash')">
-
-      <div class="row2">
-        <input type="number" id="givInp" placeholder="Grahak Ne Diye Rs." oninput="showWapsi()">
-        <input type="text" id="cusInp" placeholder="Naam / Phone (Udhaar ke liye)">
+      <div class="form-box">
+        <div class="row-2">
+          <input type="text" id="medName" placeholder="Medicine / Brand Name (e.g. Panadol Extra)">
+          <input type="text" id="batchExpiry" placeholder="Batch / Expiry (e.g. B-104 • 12/2027)">
+        </div>
+        <div class="row-3">
+          <input type="number" id="medQty" placeholder="Qty (Strips/Units)" min="1" value="1" oninput="previewCalc()">
+          <input type="number" id="medRate" placeholder="Sale Rate Rs." min="0" oninput="previewCalc()">
+          <input type="number" id="medCost" placeholder="Purchase Rate Rs." min="0" oninput="previewCalc()">
+        </div>
+        <div class="row-3" style="margin-bottom:0;">
+          <input type="number" id="medPaid" placeholder="Paid Amount Rs." min="0" oninput="previewCalc()">
+          <select id="billStatus">
+            <option value="Paid">Paid</option>
+            <option value="Credit / Udhar">Credit / Udhar</option>
+            <option value="Stock Entry">Stock Entry</option>
+          </select>
+          <select id="payMode">
+            <option value="Cash">Cash</option>
+            <option value="Online / Bank">Online / Bank</option>
+            <option value="Card">Card</option>
+          </select>
+        </div>
       </div>
 
-      <div class="wapsi-bar">
-        <span style="color:var(--mut);">Wapsi Denay Hain:</span>
-        <strong id="wapOut">Rs. 0</strong>
+      <div class="calc-strip">
+        <div class="calc-box">
+          <small>Bill Total</small>
+          <strong class="c-teal" id="prevTotal">Rs. 0</strong>
+        </div>
+        <div class="calc-box">
+          <small>Margin / Udhar Balance</small>
+          <strong class="c-rose" id="prevBal">Rs. 0</strong>
+        </div>
       </div>
 
-      <div class="pay-grid">
-        <button class="pay-btn b-grn" onclick="fastSave('Cash')">💵 Cash Save</button>
-        <button class="pay-btn b-blu" onclick="fastSave('Online')">📱 Online Save</button>
-        <button class="pay-btn b-red" onclick="fastSave('Udhaar')">📒 Udhaar Save</button>
-      </div>
+      <button class="btn btn-emerald" style="width:100%; padding:10px; font-size:0.88rem;" onclick="saveEntry()">Bill / Record Save Karein</button>
     </div>
 
-    <div class="box">
-      <div class="box-h"><span>Aaj Ki Entries</span></div>
-      <div style="max-height:330px; overflow-y:auto;">
+    <div class="panel">
+      <div class="panel-hdr"><span>Pharmacy Sales & Stock Ledger</span></div>
+
+      <div class="filter-bar">
+        <button class="f-btn active" onclick="setFilter('ALL', this)">Sab Bills</button>
+        <button class="f-btn" onclick="setFilter('Paid', this)">Paid</button>
+        <button class="f-btn" onclick="setFilter('Credit / Udhar', this)">Udhar</button>
+        <button class="f-btn" onclick="setFilter('Stock Entry', this)">Stock In</button>
+      </div>
+
+      <div style="max-height:385px; overflow-y:auto;">
         <table>
-          <thead><tr><th>Naam / Waqt</th><th>Hisab</th><th>Raqam</th><th></th></tr></thead>
-          <tbody id="listBody"></tbody>
+          <thead>
+            <tr><th>Medicine / Batch</th><th>Status</th><th>Total / Paid</th><th></th></tr>
+          </thead>
+          <tbody id="recordsBody"></tbody>
         </table>
       </div>
     </div>
   </div>
 </div>
 
-<div class="mdl-bg" id="admMdl">
-  <div class="mdl">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-      <strong style="color:var(--teal); font-size:0.9rem;">Admin Panel</strong>
-      <button class="btn b-gh" onclick="closeAdm()">Band ✕</button>
+<!-- Admin Panel Modal -->
+<div class="modal-bg" id="adminModal">
+  <div class="modal">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <strong style="color:var(--teal); font-size:0.95rem;">Pharmacy Admin Control Panel</strong>
+      <button class="btn btn-ghost" onclick="closeAdmin()">Band ✕</button>
     </div>
 
-    <div id="admLogin">
-      <p style="font-size:0.78rem; color:var(--mut); margin-bottom:8px;">Admin access ke liye password darj karein:</p>
+    <div id="adminLogin">
+      <p style="font-size:0.8rem; color:var(--muted); margin-bottom:8px;">Admin access ke liye password darj karein:</p>
       <div style="display:flex; gap:8px;">
-        <input type="password" id="admPw" placeholder="Admin password" onkeydown="if(event.key==='Enter') unlockAdm()">
-        <button class="btn b-teal" onclick="unlockAdm()">Kholein</button>
+        <input type="password" id="adminPass" placeholder="Admin password" onkeydown="if(event.key==='Enter') unlockAdmin()">
+        <button class="btn btn-teal" onclick="unlockAdmin()">Unlock</button>
       </div>
-      <p id="admErr" style="color:var(--red); font-size:0.74rem; margin-top:6px; display:none;">Ghalat password!</p>
+      <p id="adminErr" style="color:var(--rose); font-size:0.75rem; margin-top:6px; display:none;">Ghalat password!</p>
     </div>
 
-    <div id="admBody" style="display:none;">
+    <div id="adminPanel" style="display:none;">
       <div class="tabs">
-        <button class="tab act" onclick="swTab('pKhata', this)">Udhaar Wasooli</button>
-        <button class="tab" onclick="swTab('pSet', this)">Password & Backup</button>
+        <button class="tab active" onclick="switchAdminTab('tabSubLock', this)">24h Timer, Lock & Months</button>
+        <button class="tab" onclick="switchAdminTab('tabRecords', this)">Sales & Udhar Recovery</button>
+        <button class="tab" onclick="switchAdminTab('tabSecurity', this)">Password & Backup</button>
       </div>
-      <div id="pKhata" class="pane act">
+
+      <!-- Tab 1: 24h Timer, Lock/Unlock & Month Plus/Minus -->
+      <div id="tabSubLock" class="pane active">
+        <div class="ctrl-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+            <div>
+              <strong style="font-size:0.88rem; color:var(--teal);">24-Hour Timer, Lock & Unlock</strong>
+              <p style="font-size:0.74rem; color:var(--muted);" id="adminTimerInfo">Remaining: --:--:--</p>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button class="btn btn-emerald" onclick="startOrReset24h()">24h Timer Start / Renew</button>
+              <button class="btn btn-rose" onclick="lockNow()">Lock Now</button>
+              <button class="btn btn-sky" onclick="unlockNow()">Unlock Now</button>
+            </div>
+          </div>
+          <p style="font-size:0.74rem; color:var(--muted);">
+            <strong>Lock Now</strong> دبانے یا ٹائمر ختم ہونے پر اسکرین لاک ہو جاتی ہے اور پیغام آتا ہے: <em>"آپ کی سبسکرپشن ختم ہو گئی ہے • 03231224080 پر میسج کریں فار اپ گریڈ"</em>۔
+          </p>
+        </div>
+
+        <div class="ctrl-card">
+          <strong style="font-size:0.86rem; color:var(--teal); display:block; margin-bottom:8px;">Subscription Months (+/-) & Status</strong>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+            <button class="btn btn-emerald" onclick="adjustSubscriptionMonths(1)">+1 Month (+30d)</button>
+            <button class="btn btn-amber" onclick="adjustSubscriptionMonths(-1)">-1 Month (-30d)</button>
+            <button class="btn btn-emerald" onclick="adjustSubscriptionMonths(2)">+2 Months (+60d)</button>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-sky" onclick="setSubActive(true)">Subscription ON</button>
+            <button class="btn btn-rose" onclick="setSubActive(false)">Subscription OFF</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 2: Sales & Udhar Recovery -->
+      <div id="tabRecords" class="pane">
         <table>
-          <thead><tr><th>Naam</th><th>Waqt</th><th>Baqaya</th><th>Action</th></tr></thead>
-          <tbody id="khataBody"></tbody>
+          <thead><tr><th>Medicine</th><th>Status</th><th>Total</th><th>Action</th></tr></thead>
+          <tbody id="adminRecordsBody"></tbody>
         </table>
       </div>
-      <div id="pSet" class="pane">
-        <div style="display:flex; gap:8px; margin-bottom:10px;">
-          <input type="text" id="newPw" placeholder="Naya password">
-          <button class="btn b-blu" onclick="setNewPw()">Save</button>
+
+      <!-- Tab 3: Password & Backup -->
+      <div id="tabSecurity" class="pane">
+        <div style="display:flex; gap:8px; margin-bottom:12px;">
+          <input type="text" id="newAdminPass" placeholder="Naya admin password">
+          <button class="btn btn-sky" onclick="updateAdminPass()">Save Pass</button>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn b-grn" onclick="expJson()">Backup (.JSON)</button>
-          <button class="btn b-red" onclick="clrAll()">24h Reset</button>
+          <button class="btn btn-emerald" onclick="downloadJson()">Backup (.JSON)</button>
+          <button class="btn btn-rose" onclick="wipeRecords()">Saare Records Reset</button>
         </div>
       </div>
     </div>
   </div>
 </div>
 <script>
-  const DEF = "12345678910";
-  let curTag = "Counter Sale";
-  let data = JSON.parse(localStorage.getItem("local_pharmacy_rush_v1")) || {
-    pw: DEF,
-    t0: Date.now(),
-    rows: []
+  const DEFAULT_PASS = "12345678910";
+  const DURATION_24H_MS = 24 * 60 * 60 * 1000;
+  const MONTH_MS = 30 * 24 * 60 * 60 * 1000;
+
+  let curType = "Tablet / Capsule";
+  let curFilter = "ALL";
+
+  let desk = JSON.parse(localStorage.getItem("pharmacy_vvip_desk_v1")) || {
+    pass: DEFAULT_PASS,
+    subActive: true,
+    manualLock: false,
+    expiresAt: Date.now() + DURATION_24H_MS,
+    records: []
   };
 
-  function saveD() {
-    localStorage.setItem("local_pharmacy_rush_v1", JSON.stringify(data));
-    paint();
+  function saveDesk() {
+    localStorage.setItem("pharmacy_vvip_desk_v1", JSON.stringify(desk));
+    renderAll();
   }
 
-  function tick() {
-    const el = Math.floor((Date.now() - data.t0) / 1000);
-    const rem = Math.max(0, 86400 - (el % 86400));
-    const h = String(Math.floor(rem / 3600)).padStart(2, "0");
-    const m = String(Math.floor((rem % 3600) / 60)).padStart(2, "0");
-    const s = String(rem % 60).padStart(2, "0");
-    document.getElementById("clk").textContent = `24h: ${h}:${m}:${s}`;
-  }
-  setInterval(tick, 1000);
-  tick();
-
-  function pickTag(lbl, btn) {
-    curTag = lbl;
-    document.querySelectorAll(".tag-btn").forEach(b => b.classList.remove("sel"));
-    btn.classList.add("sel");
-    document.getElementById("amtInp").focus();
+  function isLockedNow() {
+    if (!desk.subActive || desk.manualLock) return true;
+    if (desk.expiresAt && Date.now() >= desk.expiresAt) return true;
+    return false;
   }
 
-  function showWapsi() {
-    const amt = parseFloat(document.getElementById("amtInp").value) || 0;
-    const giv = parseFloat(document.getElementById("givInp").value) || 0;
-    const w = giv > amt ? giv - amt : 0;
-    document.getElementById("wapOut").textContent = "Rs. " + w.toLocaleString();
+  function formatRemaining(ms) {
+    const totalSec = Math.max(0, Math.floor(ms / 1000));
+    const days = Math.floor(totalSec / 86400);
+    const h = String(Math.floor((totalSec % 86400) / 3600)).padStart(2, "0");
+    const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, "0");
+    const s = String(totalSec % 60).padStart(2, "0");
+    return days > 0 ? `${days}d ${h}:${m}:${s}` : `${h}:${m}:${s}`;
   }
 
-  function resetBox() {
-    document.getElementById("amtInp").value = "";
-    document.getElementById("givInp").value = "";
-    document.getElementById("cusInp").value = "";
-    document.getElementById("wapOut").textContent = "Rs. 0";
-    document.getElementById("amtInp").focus();
-  }
+  function updateSubscriptionClock() {
+    const locked = isLockedNow();
+    const lockOverlay = document.getElementById("lockOverlay");
+    const pill = document.getElementById("subStatusPill");
+    const info = document.getElementById("adminTimerInfo");
 
-  function fastSave(mode) {
-    const amt = parseFloat(document.getElementById("amtInp").value) || 0;
-    if (amt <= 0) return alert("Pehle Raqam (Rs.) likhein.");
-    let cus = document.getElementById("cusInp").value.trim();
-    if (mode === "Udhaar" && !cus) return alert("Udhaar ke liye grahak ka naam likhein.");
-    if (!cus) cus = curTag;
-
-    data.rows.unshift({
-      id: Date.now(),
-      tm: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
-      cus, mode, amt,
-      paid: mode !== "Udhaar"
-    });
-    resetBox();
-    saveD();
-  }
-
-  function paint() {
-    let c = 0, o = 0, u = 0;
-    data.rows.forEach(r => {
-      if (r.mode === "Cash") c += r.amt;
-      else if (r.mode === "Online") o += r.amt;
-      else if (r.mode === "Udhaar") {
-        if (r.paid) c += r.amt;
-        else u += r.amt;
-      }
-    });
-    document.getElementById("kTot").textContent = "Rs. " + (c + o).toLocaleString();
-    document.getElementById("kCash").textContent = "Rs. " + c.toLocaleString();
-    document.getElementById("kOnl").textContent = "Rs. " + o.toLocaleString();
-    document.getElementById("kUdh").textContent = "Rs. " + u.toLocaleString();
-
-    const tb = document.getElementById("listBody");
-    tb.innerHTML = data.rows.length ? data.rows.map(r => {
-      const bc = r.mode === "Cash" ? "bg-c" : (r.mode === "Online" ? "bg-o" : "bg-u");
-      return `<tr>
-        <td><strong>${r.cus}</strong><br><span style="font-size:0.68rem; color:var(--mut);">${r.tm}</span></td>
-        <td><span class="bdg ${bc}">${r.mode}</span></td>
-        <td><strong>Rs.${r.amt.toLocaleString()}</strong></td>
-        <td><button class="btn b-gh" style="padding:2px 6px; font-size:0.68rem; color:var(--red);" onclick="delR(${r.id})">✕</button></td>
-      </tr>`;
-    }).join("") : `<tr><td colspan="4" style="text-align:center; color:var(--mut);">Abhi koi entry nahi</td></tr>`;
-
-    const kb = document.getElementById("khataBody");
-    const uRows = data.rows.filter(r => r.mode === "Udhaar");
-    kb.innerHTML = uRows.length ? uRows.map(r => `
-      <tr>
-        <td>${r.cus}</td>
-        <td>${r.tm}</td>
-        <td>Rs.${r.amt.toLocaleString()}</td>
-        <td>${r.paid ? '<span class="bdg bg-c">Wasool</span>' : `<button class="btn b-grn" style="padding:3px 7px; font-size:0.7rem;" onclick="payU(${r.id})">Wasool</button>`}</td>
-      </tr>
-    `).join("") : `<tr><td colspan="4" style="text-align:center; color:var(--muted);">Koi udhaar baqi nahi</td></tr>`;
-  }
-
-  function payU(id) {
-    const it = data.rows.find(x => x.id === id);
-    if (it) { it.paid = true; saveD(); }
-  }
-  function delR(id) {
-    data.rows = data.rows.filter(x => x.id !== id);
-    saveD();
-  }
-
-  function openAdm() {
-    document.getElementById("admMdl").classList.add("open");
-    document.getElementById("admLogin").style.display = "block";
-    document.getElementById("admBody").style.display = "none";
-    document.getElementById("admPw").value = "";
-    document.getElementById("admErr").style.display = "none";
-  }
-  function closeAdm() { document.getElementById("admMdl").classList.remove("open"); }
-  function unlockAdm() {
-    const v = document.getElementById("admPw").value.trim();
-    if (v === (data.pw || DEF) || v === "12345678910") {
-      document.getElementById("admLogin").style.display = "none";
-      document.getElementById("admBody").style.display = "block";
+    if (locked) {
+      lockOverlay.classList.add("active");
+      pill.textContent = "Locked • Subscription Off";
+      pill.classList.add("locked");
+      if (info) info.textContent = "Status: LOCKED • 03231224080 پر میسج کریں فار اپ گریڈ";
     } else {
-      document.getElementById("admErr").style.display = "block";
+      lockOverlay.classList.remove("active");
+      pill.classList.remove("locked");
+      const remMs = Math.max(0, (desk.expiresAt || (Date.now() + DURATION_24H_MS)) - Date.now());
+      const formatted = formatRemaining(remMs);
+      pill.textContent = `Timer: ${formatted} • Active`;
+      if (info) info.textContent = `Remaining: ${formatted} • Subscription Active`;
     }
   }
-  function swTab(id, btn) {
-    document.querySelectorAll(".pane").forEach(p => p.classList.remove("act"));
-    document.querySelectorAll(".tab").forEach(t => t.classList.remove("act"));
-    document.getElementById(id).classList.add("act");
-    btn.classList.add("act");
-  }
-  function setNewPw() {
-    const np = document.getElementById("newPw").value.trim();
-    if (!np) return;
-    data.pw = np;
-    document.getElementById("newPw").value = "";
-    saveD();
-    alert("Password update ho gaya.");
-  }
-  function expJson() {
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = "Local_Pharmacy_Galla.json";
-    a.click();
-  }
-  function clrAll() {
-    if (!confirm("24h record reset karein?")) return;
-    data.rows = [];
-    data.t0 = Date.now();
-    saveD();
+  setInterval(updateSubscriptionClock, 1000);
+  updateSubscriptionClock();
+
+  function selectType(type, btn) {
+    curType = type;
+    document.querySelectorAll(".pill-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    if (type === "Stock Inflow") {
+      document.getElementById("billStatus").value = "Stock Entry";
+    }
+    previewCalc();
   }
 
-  paint();
+  function previewCalc() {
+    const qty = parseFloat(document.getElementById("medQty").value) || 0;
+    const rate = parseFloat(document.getElementById("medRate").value) || 0;
+    const cost = parseFloat(document.getElementById("medCost").value) || 0;
+    const paid = parseFloat(document.getElementById("medPaid").value) || 0;
+    const status = document.getElementById("billStatus").value;
+
+    const total = status === "Stock Entry" ? Math.round(qty * cost) : Math.round(qty * rate);
+    const due = Math.max(0, total - paid);
+    const profit = status === "Stock Entry" ? 0 : Math.round((rate - cost) * qty);
+
+    document.getElementById("prevTotal").textContent = "Rs. " + total.toLocaleString();
+    document.getElementById("prevBal").textContent = status === "Stock Entry"
+      ? "Cost: Rs. " + total.toLocaleString()
+      : "Profit: Rs. " + profit.toLocaleString() + (due > 0 ? " | Due: Rs. " + due.toLocaleString() : "");
+  }
+
+  function clearInputs() {
+    ["medName", "batchExpiry", "medRate", "medCost", "medPaid"].forEach(id => document.getElementById(id).value = "");
+    document.getElementById("medQty").value = "1";
+    document.getElementById("billStatus").value = "Paid";
+    previewCalc();
+  }
+
+  function saveEntry() {
+    if (isLockedNow()) return alert("آپ کی سبسکرپشن ختم ہو گئی ہے، 03231224080 پر میسج کریں فار اپ گریڈ۔");
+    const name = document.getElementById("medName").value.trim() || "Medicine Item";
+    const batch = document.getElementById("batchExpiry").value.trim() || "Standard Batch";
+    const qty = parseFloat(document.getElementById("medQty").value) || 1;
+    const rate = parseFloat(document.getElementById("medRate").value) || 0;
+    const cost = parseFloat(document.getElementById("medCost").value) || 0;
+    let paid = parseFloat(document.getElementById("medPaid").value) || 0;
+    const status = document.getElementById("billStatus").value;
+    const mode = document.getElementById("payMode").value;
+
+    const total = status === "Stock Entry" ? Math.round(qty * cost) : Math.round(qty * rate);
+    if (total <= 0) return alert("Qty aur Rate / Cost raqam darj karein.");
+
+    if (status === "Paid" && paid === 0) paid = total;
+    const profit = status === "Stock Entry" ? 0 : Math.round((rate - cost) * qty);
+
+    desk.records.unshift({
+      id: Date.now(),
+      time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+      type: curType,
+      name, batch, qty, rate, cost, total, paid, profit, status, mode
+    });
+
+    clearInputs();
+    saveDesk();
+  }
+
+  function setFilter(f, btn) {
+    curFilter = f;
+    document.querySelectorAll(".f-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    renderRecordsList();
+  }
+
+  function renderRecordsList() {
+    const tbody = document.getElementById("recordsBody");
+    const filtered = curFilter === "ALL"
+      ? desk.records
+      : desk.records.filter(r => r.status === curFilter);
+
+    if (!filtered.length) {
+      tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--muted);">Koi pharmacy record maujood nahi</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = filtered.map(r => {
+      const cls = r.status === "Paid" ? "t-paid" : (r.status === "Credit / Udhar" ? "t-credit" : "t-stock");
+      return `
+        <tr>
+          <td>
+            <strong>${r.name}</strong> <span style="color:var(--muted); font-size:0.7rem;">(${r.qty}x)</span><br>
+            <span style="font-size:0.71rem; color:var(--muted);">${r.batch} • ${r.mode} • ${r.time}</span>
+          </td>
+          <td><span class="tag ${cls}">${r.status}</span></td>
+          <td>
+            <strong>T: Rs.${r.total.toLocaleString()}</strong><br>
+            <span style="font-size:0.71rem; color:var(--emerald);">P: Rs.${r.paid.toLocaleString()}</span>
+          </td>
+          <td><button class="btn btn-ghost" style="padding:2px 6px; font-size:0.68rem; color:var(--rose);" onclick="deleteRecord(${r.id})">✕</button></td>
+        </tr>
+      `;
+    }).join("");
+  }
+
+  function renderAll() {
+    let sales = 0, paidTotal = 0, profitTotal = 0, creditDue = 0;
+    desk.records.forEach(r => {
+      if (r.status !== "Stock Entry") {
+        sales += r.total;
+        paidTotal += r.paid;
+        profitTotal += r.profit;
+        creditDue += Math.max(0, r.total - r.paid);
+      }
+    });
+
+    document.getElementById("kSales").textContent = "Rs. " + sales.toLocaleString();
+    document.getElementById("kPaid").textContent = "Rs. " + paidTotal.toLocaleString();
+    document.getElementById("kProfit").textContent = "Rs. " + profitTotal.toLocaleString();
+    document.getElementById("kCredit").textContent = "Rs. " + creditDue.toLocaleString();
+
+    renderRecordsList();
+
+    const adminBody = document.getElementById("adminRecordsBody");
+    adminBody.innerHTML = desk.records.length ? desk.records.map(r => `
+      <tr>
+        <td>${r.name} (${r.batch})</td>
+        <td>${r.status}</td>
+        <td>Rs.${r.total.toLocaleString()}</td>
+        <td>
+          ${r.status === "Credit / Udhar"
+            ? `<button class="btn btn-emerald" style="padding:3px 8px; font-size:0.7rem;" onclick="markPaid(${r.id})">Mark Paid</button>`
+            : `<span class="tag t-paid">${r.status}</span>`}
+        </td>
+      </tr>
+    `).join("") : `<tr><td colspan="4" style="text-align:center; color:var(--muted);">Koi record nahi</td></tr>`;
+
+    updateSubscriptionClock();
+  }
+
+  function markPaid(id) {
+    const item = desk.records.find(x => x.id === id);
+    if (item) { item.paid = item.total; item.status = "Paid"; saveDesk(); }
+  }
+
+  function deleteRecord(id) {
+    desk.records = desk.records.filter(x => x.id !== id);
+    saveDesk();
+  }
+
+  /* Admin Panel & Subscription Controls */
+  function openAdmin() {
+    document.getElementById("adminModal").classList.add("open");
+    document.getElementById("adminLogin").style.display = "block";
+    document.getElementById("adminPanel").style.display = "none";
+    document.getElementById("adminPass").value = "";
+    document.getElementById("adminErr").style.display = "none";
+  }
+
+  function closeAdmin() {
+    document.getElementById("adminModal").classList.remove("open");
+  }
+
+  function unlockAdmin() {
+    const val = document.getElementById("adminPass").value.trim();
+    if (val === (desk.pass || DEFAULT_PASS) || val === "12345678910") {
+      document.getElementById("adminLogin").style.display = "none";
+      document.getElementById("adminPanel").style.display = "block";
+    } else {
+      document.getElementById("adminErr").style.display = "block";
+    }
+  }
+
+  function switchAdminTab(id, btn) {
+    document.querySelectorAll(".pane").forEach(p => p.classList.remove("active"));
+    document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+    btn.classList.add("active");
+  }
+
+  function startOrReset24h() {
+    desk.subActive = true;
+    desk.manualLock = false;
+    desk.expiresAt = Date.now() + DURATION_24H_MS;
+    saveDesk();
+    alert("Pharmacy ka 24-hour timer shuru/renew ho gaya hai.");
+  }
+
+  function adjustSubscriptionMonths(months) {
+    const base = Math.max(Date.now(), desk.expiresAt || Date.now());
+    const nextExp = base + (months * MONTH_MS);
+    desk.expiresAt = nextExp;
+    if (nextExp > Date.now()) {
+      desk.subActive = true;
+      desk.manualLock = false;
+    } else {
+      desk.manualLock = true;
+    }
+    saveDesk();
+    alert(months > 0 ? `Pharmacy subscription mein +${months} month add kar diya gaya hai.` : `Pharmacy subscription mein ${months} month minus kar diya gaya hai.`);
+  }
+
+  function lockNow() {
+    desk.manualLock = true;
+    saveDesk();
+  }
+
+  function unlockNow() {
+    desk.manualLock = false;
+    desk.subActive = true;
+    if (!desk.expiresAt || Date.now() >= desk.expiresAt) {
+      desk.expiresAt = Date.now() + DURATION_24H_MS;
+    }
+    saveDesk();
+  }
+
+  function setSubActive(active) {
+    desk.subActive = active;
+    if (active) {
+      desk.manualLock = false;
+      if (!desk.expiresAt || Date.now() >= desk.expiresAt) {
+        desk.expiresAt = Date.now() + DURATION_24H_MS;
+      }
+    }
+    saveDesk();
+  }
+
+  function updateAdminPass() {
+    const np = document.getElementById("newAdminPass").value.trim();
+    if (!np) return;
+    desk.pass = np;
+    document.getElementById("newAdminPass").value = "";
+    saveDesk();
+    alert("Pharmacy admin password update ho gaya.");
+  }
+
+  function downloadJson() {
+    const blob = new Blob([JSON.stringify(desk, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "Pharmacy_Desk_Backup.json";
+    a.click();
+  }
+
+  function wipeRecords() {
+    if (!confirm("Saare pharmacy records reset karein?")) return;
+    desk.records = [];
+    saveDesk();
+  }
+
+  previewCalc();
+  renderAll();
 </script>
 </body>
 </html>
