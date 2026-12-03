@@ -3,512 +3,476 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Pharmacy Fast Tap POS — Graphical Layout & Preview</title>
+<title>VIP Medical Store POS — Fast Tap, History, Calendar & Vendor</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #080d12;
-    --surface: #101821;
-    --surface-2: #172330;
-    --border: #25384b;
+    --bg: #060b10;
+    --surface: #0e1620;
+    --surface-2: #152130;
+    --border: #22354a;
     --text: #f8fafc;
     --muted: #94a3b8;
-    --teal: #14b8a6;
-    --teal-dark: #0f766e;
+    --vip: #2dd4bf;
+    --vip-soft: rgba(45, 212, 191, 0.14);
     --emerald: #10b981;
     --sky: #38bdf8;
     --amber: #f59e0b;
     --rose: #f43f5e;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
-  body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 48px; }
+  body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 44px; }
 
-  /* Inspector Toolbar */
-  .inspector-bar {
-    background: #0c131b; border-bottom: 1px solid var(--border);
-    padding: 8px 14px; display: flex; justify-content: space-between; align-items: center;
-    gap: 8px; flex-wrap: wrap; position: sticky; top: 0; z-index: 60;
+  .frame {
+    max-width: 440px; margin: 0 auto; min-height: 100vh;
+    background: var(--bg); border-left: 1px solid var(--border); border-right: 1px solid var(--border);
   }
-  .inspector-title { font-size: 0.72rem; font-weight: 800; color: var(--teal); letter-spacing: 0.3px; }
-  .inspector-tools { display: flex; gap: 6px; flex-wrap: wrap; }
-  .insp-btn {
-    background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
-    padding: 5px 10px; border-radius: 7px; font-size: 0.72rem; font-weight: 700; cursor: pointer;
-  }
-  .insp-btn.active { background: var(--teal); color: #041d1a; border-color: var(--teal); }
-
-  /* Viewport Frame */
-  .stage {
-    max-width: 1040px; margin: 14px auto; padding: 0 12px;
-    display: flex; justify-content: center;
-  }
-  .device-frame {
-    width: 100%; max-width: 560px;
-    background: var(--bg); border: 1px solid var(--border);
-    border-radius: 18px; overflow: hidden; box-shadow: 0 22px 55px rgba(0, 0, 0, 0.55);
-    transition: max-width 0.2s ease;
-  }
-  .device-frame.mobile-mode { max-width: 390px; }
 
   /* Lock Screen */
   .lock-screen {
-    position: fixed; inset: 0; background: rgba(5, 9, 13, 0.97);
-    z-index: 300; display: none; align-items: center; justify-content: center; padding: 18px;
+    position: fixed; inset: 0; background: rgba(4, 8, 12, 0.97);
+    z-index: 300; display: none; align-items: center; justify-content: center; padding: 16px;
   }
   .lock-screen.active { display: flex; }
   .lock-card {
-    background: linear-gradient(180deg, #131e29 0%, #0d141c 100%);
-    border: 1px solid rgba(20, 184, 166, 0.45);
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
-    border-radius: 18px; max-width: 450px; width: 100%; padding: 26px 22px; text-align: center;
+    background: linear-gradient(180deg, #111c28 0%, #0b121a 100%);
+    border: 1px solid rgba(45, 212, 191, 0.45);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+    border-radius: 16px; max-width: 400px; width: 100%; padding: 22px 18px; text-align: center;
   }
   .lock-pill {
     display: inline-block; background: rgba(244, 63, 94, 0.14); color: var(--rose);
     border: 1px solid rgba(244, 63, 94, 0.35); border-radius: 999px;
-    padding: 4px 12px; font-size: 0.72rem; font-weight: 800; margin-bottom: 12px;
+    padding: 4px 11px; font-size: 0.68rem; font-weight: 800; margin-bottom: 10px;
   }
-  .lock-card h2 { font-size: 1.24rem; font-weight: 800; margin-bottom: 10px; line-height: 1.35; }
-  .lock-card p { color: var(--muted); font-size: 0.85rem; margin-bottom: 14px; line-height: 1.55; }
+  .lock-card h2 { font-size: 1.14rem; font-weight: 800; margin-bottom: 8px; line-height: 1.35; }
+  .lock-card p { color: var(--muted); font-size: 0.8rem; margin-bottom: 12px; line-height: 1.5; }
   .upgrade-box {
-    background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 13px; margin-bottom: 16px;
+    background: var(--bg); border: 1px solid var(--border); border-radius: 11px; padding: 12px; margin-bottom: 14px;
   }
-  .upgrade-box small { display: block; color: var(--muted); font-size: 0.72rem; margin-bottom: 4px; }
-  .upgrade-box strong { display: block; color: var(--teal); font-size: 1.04rem; font-weight: 800; }
+  .upgrade-box small { display: block; color: var(--muted); font-size: 0.68rem; margin-bottom: 3px; }
+  .upgrade-box strong { display: block; color: var(--vip); font-size: 0.95rem; font-weight: 800; }
 
-  /* App Header */
+  /* VIP Header */
   .app-header {
-    background: linear-gradient(135deg, #0b1219 0%, #12202d 100%);
-    border-bottom: 1px solid var(--border); padding: 12px 14px;
+    background: linear-gradient(135deg, #091119 0%, #101e2c 100%);
+    border-bottom: 1px solid var(--border); padding: 11px 12px;
+    position: sticky; top: 0; z-index: 40;
   }
   .app-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-  .brand h1 { font-size: 1.02rem; font-weight: 800; color: var(--teal); line-height: 1.25; }
-  .brand p { font-size: 0.71rem; color: var(--muted); margin-top: 2px; }
-  .header-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
-  .timer-chip {
-    background: var(--surface-2); border: 1px solid var(--border);
-    padding: 5px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; color: var(--teal);
+  .brand-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .brand h1 { font-size: 0.96rem; font-weight: 800; color: var(--vip); line-height: 1.25; }
+  .vip-badge {
+    background: var(--vip-soft); color: var(--vip); border: 1px solid rgba(45, 212, 191, 0.4);
+    padding: 2px 7px; border-radius: 999px; font-size: 0.62rem; font-weight: 800;
   }
-  .timer-chip.locked { border-color: var(--rose); color: var(--rose); }
+  .brand p { font-size: 0.68rem; color: var(--muted); margin-top: 2px; }
+  .header-meta { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .chip {
+    background: var(--surface-2); border: 1px solid var(--border);
+    padding: 4px 9px; border-radius: 999px; font-size: 0.68rem; font-weight: 700; color: var(--vip);
+  }
+  .chip.locked { border-color: var(--rose); color: var(--rose); }
 
   .btn {
-    padding: 7px 11px; border: none; border-radius: 8px; font-weight: 700;
-    cursor: pointer; font-size: 0.76rem; transition: 0.15s;
+    padding: 6px 10px; border: none; border-radius: 8px; font-weight: 700;
+    cursor: pointer; font-size: 0.72rem; transition: 0.14s;
   }
-  .btn-teal { background: var(--teal); color: #041d1a; }
-  .btn-teal:hover { background: var(--teal-dark); color: #fff; }
+  .btn-vip { background: var(--vip); color: #041c19; }
   .btn-emerald { background: var(--emerald); color: #052218; }
   .btn-sky { background: var(--sky); color: #051926; }
   .btn-amber { background: var(--amber); color: #1f1402; }
   .btn-rose { background: var(--rose); color: #fff; }
   .btn-ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
 
-  .content { padding: 12px; }
+  .content { padding: 10px; }
 
-  /* KPI Strip */
-  .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+  /* KPI Grid */
+  .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; margin-bottom: 10px; }
   .kpi {
-    background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 11px 12px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 11px; padding: 9px 10px;
   }
-  .kpi small { font-size: 0.68rem; color: var(--muted); font-weight: 700; text-transform: uppercase; display: block; }
-  .kpi strong { font-size: 1.18rem; font-weight: 800; margin-top: 4px; display: block; }
-  .c-teal { color: var(--teal); }
+  .kpi small { font-size: 0.64rem; color: var(--muted); font-weight: 700; text-transform: uppercase; display: block; }
+  .kpi strong { font-size: 1.06rem; font-weight: 800; margin-top: 3px; display: block; }
+  .c-vip { color: var(--vip); }
   .c-em { color: var(--emerald); }
   .c-sky { color: var(--sky); }
   .c-rose { color: var(--rose); }
 
-  /* Quick Tap Models */
   .card {
-    background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 13px; margin-bottom: 12px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 11px; margin-bottom: 10px;
   }
-  .card-title {
-    display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;
-  }
-  .card-title h2 { font-size: 0.92rem; font-weight: 800; color: var(--teal); }
+  .card-title { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 6px; }
+  .card-title h2 { font-size: 0.86rem; font-weight: 800; color: var(--vip); }
 
-  .model-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; margin-bottom: 10px; }
+  /* Medical Fast Tap Models */
+  .model-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-bottom: 9px; }
   .model-btn {
     background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
-    border-radius: 10px; padding: 10px 8px; cursor: pointer; text-align: left; transition: 0.14s;
+    border-radius: 10px; padding: 8px 8px; cursor: pointer; text-align: left; transition: 0.14s;
   }
-  .model-btn.active { background: rgba(20, 184, 166, 0.16); border-color: var(--teal); }
-  .model-btn strong { display: block; font-size: 0.78rem; font-weight: 800; }
-  .model-btn.active strong { color: var(--teal); }
-  .model-btn span { display: block; font-size: 0.68rem; color: var(--muted); margin-top: 2px; }
+  .model-btn.active { background: var(--vip-soft); border-color: var(--vip); }
+  .model-btn strong { display: block; font-size: 0.76rem; font-weight: 800; }
+  .model-btn.active strong { color: var(--vip); }
+  .model-btn span { display: block; font-size: 0.65rem; color: var(--muted); margin-top: 2px; }
 
-  .preset-strip { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
-  .preset-chip {
-    background: var(--bg); border: 1px solid var(--border); color: var(--sky);
-    border-radius: 999px; padding: 5px 9px; font-size: 0.7rem; font-weight: 700; cursor: pointer;
-  }
-
-  /* Fast Entry Box */
   .fast-box {
-    background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 11px; margin-bottom: 10px;
+    background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 9px; margin-bottom: 8px;
   }
-  .f-row { margin-bottom: 9px; }
+  .f-row { margin-bottom: 8px; }
   .f-row:last-child { margin-bottom: 0; }
-  .f-row label { display: flex; justify-content: space-between; font-size: 0.71rem; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+  .f-row label { display: flex; justify-content: space-between; font-size: 0.68rem; color: var(--muted); margin-bottom: 3px; font-weight: 600; }
   .opt-tag { color: var(--amber); font-weight: 700; }
 
-  input {
+  input, select {
     background: var(--surface); border: 1px solid var(--border); color: var(--text);
-    padding: 10px 11px; border-radius: 9px; font-size: 0.86rem; width: 100%;
+    padding: 8px 10px; border-radius: 8px; font-size: 0.82rem; width: 100%;
   }
-  input:focus { outline: none; border-color: var(--teal); }
+  input:focus, select:focus { outline: none; border-color: var(--vip); }
 
-  /* Plus / Minus Qty Stepper */
-  .qty-stepper { display: grid; grid-template-columns: 52px 1fr 52px; gap: 8px; align-items: center; }
+  .qty-stepper { display: grid; grid-template-columns: 44px 1fr 44px; gap: 6px; align-items: center; }
   .step-btn {
-    height: 40px; border-radius: 9px; border: 1px solid var(--border);
-    background: var(--surface-2); color: var(--text); font-size: 1.15rem; font-weight: 800; cursor: pointer;
+    height: 36px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--surface-2); color: var(--text); font-size: 1.05rem; font-weight: 800; cursor: pointer;
   }
   .step-btn.plus { background: rgba(16, 185, 129, 0.16); border-color: rgba(16, 185, 129, 0.45); color: var(--emerald); }
   .step-btn.minus { background: rgba(244, 63, 94, 0.14); border-color: rgba(244, 63, 94, 0.4); color: var(--rose); }
-  .qty-input { text-align: center; font-weight: 800; font-size: 0.95rem; }
+  .qty-input { text-align: center; font-weight: 800; font-size: 0.88rem; }
 
-  /* Quick Amount Chips */
-  .amt-chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 7px; }
+  .amt-chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-top: 6px; }
   .amt-chip {
     background: var(--surface-2); border: 1px solid var(--border); color: var(--emerald);
-    padding: 6px 4px; border-radius: 7px; font-size: 0.72rem; font-weight: 700; cursor: pointer;
+    padding: 5px 3px; border-radius: 6px; font-size: 0.68rem; font-weight: 700; cursor: pointer;
   }
 
-  /* Summary Strip */
   .sum-strip {
     display: flex; justify-content: space-between; align-items: center;
-    background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
-    padding: 9px 12px; margin-bottom: 10px;
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 9px;
+    padding: 8px 10px; margin-bottom: 8px;
   }
-  .sum-strip small { font-size: 0.7rem; color: var(--muted); display: block; }
-  .sum-strip strong { font-size: 1rem; font-weight: 800; }
+  .sum-strip small { font-size: 0.66rem; color: var(--muted); display: block; }
+  .sum-strip strong { font-size: 0.92rem; font-weight: 800; }
 
-  /* Cash & Udhar Big Action Buttons */
-  .pay-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .cash-btn {
-    padding: 12px 10px; border: none; border-radius: 10px; font-size: 0.9rem; font-weight: 800;
-    cursor: pointer; background: var(--emerald); color: #052218;
-  }
-  .udhar-btn {
-    padding: 12px 10px; border: none; border-radius: 10px; font-size: 0.9rem; font-weight: 800;
-    cursor: pointer; background: var(--rose); color: #fff;
-  }
+  .pay-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  .cash-btn { padding: 10px 8px; border: none; border-radius: 9px; font-size: 0.84rem; font-weight: 800; cursor: pointer; background: var(--emerald); color: #052218; }
+  .udhar-btn { padding: 10px 8px; border: none; border-radius: 9px; font-size: 0.84rem; font-weight: 800; cursor: pointer; background: var(--rose); color: #fff; }
 
-  /* Feed */
-  .filter-row { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0 10px; }
+  /* Calendar & History */
+  .cal-bar { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; margin-bottom: 8px; }
+  .cal-bar input[type="date"] { width: auto; flex: 1; min-width: 130px; padding: 6px 8px; font-size: 0.74rem; }
+
+  .filter-row { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 8px; }
   .fl-btn {
     background: var(--surface-2); border: 1px solid var(--border); color: var(--muted);
-    padding: 4px 10px; border-radius: 999px; font-size: 0.71rem; font-weight: 700; cursor: pointer;
+    padding: 4px 9px; border-radius: 999px; font-size: 0.68rem; font-weight: 700; cursor: pointer;
   }
-  .fl-btn.active { background: var(--teal); color: #041d1a; border-color: var(--teal); }
+  .fl-btn.active { background: var(--vip); color: #041c19; border-color: var(--vip); }
 
-  .entry-row {
-    background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
-    padding: 9px 11px; margin-bottom: 7px;
-    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  .row-item {
+    background: var(--bg); border: 1px solid var(--border); border-radius: 9px;
+    padding: 8px 10px; margin-bottom: 6px;
+    display: flex; justify-content: space-between; align-items: center; gap: 7px;
   }
-  .entry-row strong { font-size: 0.84rem; display: block; }
-  .entry-row span { font-size: 0.71rem; color: var(--muted); }
-  .pill { padding: 2px 7px; border-radius: 999px; font-size: 0.66rem; font-weight: 800; display: inline-block; margin-top: 3px; }
+  .row-item strong { font-size: 0.8rem; display: block; }
+  .row-item span { font-size: 0.68rem; color: var(--muted); }
+  .pill { padding: 2px 6px; border-radius: 999px; font-size: 0.62rem; font-weight: 800; display: inline-block; margin-top: 2px; }
   .p-cash { background: rgba(16,185,129,0.16); color: var(--emerald); }
   .p-udhar { background: rgba(244,63,94,0.16); color: var(--rose); }
+  .p-vendor { background: rgba(56,189,248,0.16); color: var(--sky); }
 
-  /* Admin Modal */
+  /* Single Admin Modal */
   .modal-bg {
-    position: fixed; inset: 0; background: rgba(4, 7, 12, 0.88);
-    display: none; align-items: center; justify-content: center; padding: 12px; z-index: 350;
+    position: fixed; inset: 0; background: rgba(4, 7, 12, 0.9);
+    display: none; align-items: center; justify-content: center; padding: 10px; z-index: 350;
   }
   .modal-bg.open { display: flex; }
   .modal {
-    background: var(--surface); border: 1px solid var(--teal); border-radius: 14px;
-    width: 100%; max-width: 640px; max-height: 88vh; overflow-y: auto; padding: 16px;
+    background: var(--surface); border: 1px solid var(--vip); border-radius: 13px;
+    width: 100%; max-width: 440px; max-height: 88vh; overflow-y: auto; padding: 13px;
   }
-  .tabs { display: flex; gap: 6px; flex-wrap: wrap; border-bottom: 1px solid var(--border); padding-bottom: 8px; margin-bottom: 12px; }
-  .tab { background: var(--surface-2); color: var(--muted); border: none; padding: 6px 10px; border-radius: 7px; font-size: 0.73rem; font-weight: 700; cursor: pointer; }
-  .tab.active { background: var(--teal); color: #041d1a; }
+  .tabs { display: flex; gap: 4px; flex-wrap: wrap; border-bottom: 1px solid var(--border); padding-bottom: 7px; margin-bottom: 10px; }
+  .tab { background: var(--surface-2); color: var(--muted); border: none; padding: 5px 8px; border-radius: 6px; font-size: 0.68rem; font-weight: 700; cursor: pointer; }
+  .tab.active { background: var(--vip); color: #041c19; }
   .pane { display: none; }
   .pane.active { display: block; }
-  .ctrl-card { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 10px; }
+  .ctrl-card { background: var(--bg); border: 1px solid var(--border); border-radius: 9px; padding: 10px; margin-bottom: 8px; }
 </style>
 </head>
 <body>
-
-<!-- Graphical Layout Inspector Bar -->
-<div class="inspector-bar">
-  <span class="inspector-title">GRAPHICAL LAYOUT PREVIEW • FAST TAP PHARMACY POS</span>
-  <div class="inspector-tools">
-    <button class="insp-btn" id="btnMobile" onclick="setViewMode('mobile')">Mobile (390px)</button>
-    <button class="insp-btn active" id="btnCard" onclick="setViewMode('card')">POS Card</button>
-    <button class="insp-btn" onclick="openAdminDirect()">Admin Panel</button>
-    <button class="insp-btn" onclick="previewLockScreen()">Lock Screen</button>
-  </div>
-</div>
 
 <!-- Subscription Lock Screen -->
 <div class="lock-screen" id="lockOverlay">
   <div class="lock-card">
     <span class="lock-pill">SUBSCRIPTION LOCKED</span>
     <h2>آپ کی سبسکرپشن ختم ہو گئی ہے</h2>
-    <p><span id="lockStoreName">Pharmacy Fast Tap POS</span> کا ٹائمر یا سبسکرپشن پیریڈ مکمل ہو چکا ہے یا لاک فعال کر دیا گیا ہے۔</p>
+    <p><span id="lockStoreName">VIP Medical Store POS</span> کا ٹائمر یا سبسکرپشن پیریڈ مکمل ہو چکا ہے یا لاک فعال کر دیا گیا ہے۔</p>
     <div class="upgrade-box">
       <small>سبسکرپشن تجدید / اپ گریڈ کے لیے رابطہ کریں</small>
       <strong>03231224080 پر میسج کریں فار اپ گریڈ</strong>
     </div>
-    <button class="btn btn-teal" onclick="openAdmin()">Admin Panel Se Unlock Karein</button>
+    <button class="btn btn-vip" onclick="openAdmin()">Admin Unlock</button>
   </div>
 </div>
 
-<div class="stage">
-  <div class="device-frame" id="deviceFrame">
-    <header class="app-header">
-      <div class="app-top">
-        <div class="brand">
-          <h1 id="headerStoreName">PHARMACY FAST TAP POS</h1>
-          <p id="headerStoreSub">Medicine • Baby Care • Drip • Syringe • General</p>
+<div class="frame">
+  <header class="app-header">
+    <div class="app-top">
+      <div class="brand">
+        <div class="brand-row">
+          <h1 id="headerStoreName">VIP MEDICAL STORE POS</h1>
+          <span class="vip-badge">VIP EDITION</span>
         </div>
-        <button class="btn btn-ghost" onclick="openAdmin()">Admin</button>
+        <p id="headerStoreSub">Medicine • Baby Care • Drip • Syringe • General</p>
       </div>
-      <div class="header-meta">
-        <span class="timer-chip" id="timerChip">Timer: 24:00:00 • Active</span>
-        <span style="font-size:0.7rem; color:var(--muted);" id="clockNow"></span>
+      <button class="btn btn-ghost" onclick="openAdmin()">Admin</button>
+    </div>
+    <div class="header-meta">
+      <span class="chip" id="timerChip">Timer: 24:00:00 • Active</span>
+      <span class="chip" style="color:var(--sky);" id="activeDateChip">Date: --</span>
+    </div>
+  </header>
+
+  <div class="content">
+    <div class="kpi-grid">
+      <div class="kpi"><small>Selected Date Sale</small><strong class="c-vip" id="kTotal">Rs. 0</strong></div>
+      <div class="kpi"><small>Cash Sale</small><strong class="c-em" id="kCash">Rs. 0</strong></div>
+      <div class="kpi"><small>Udhar Sale</small><strong class="c-rose" id="kUdhar">Rs. 0</strong></div>
+      <div class="kpi"><small>Vendor Bills</small><strong class="c-sky" id="kVendor">Rs. 0</strong></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <h2>VIP Fast Tap Bill</h2>
+        <button class="btn btn-ghost" style="padding:3px 7px; font-size:0.66rem;" onclick="resetEntry()">Reset</button>
       </div>
-    </header>
 
-    <div class="content">
-      <div class="kpi-grid">
-        <div class="kpi"><small>Today Total</small><strong class="c-teal" id="kTotal">Rs. 0</strong></div>
-        <div class="kpi"><small>Cash Received</small><strong class="c-em" id="kCash">Rs. 0</strong></div>
-        <div class="kpi"><small>Udhar Pending</small><strong class="c-rose" id="kUdhar">Rs. 0</strong></div>
-        <div class="kpi"><small>Total Bills</small><strong class="c-sky" id="kCount">0</strong></div>
+      <div class="model-grid">
+        <button type="button" class="model-btn active" onclick="pickModel('Medicine', this)">
+          <strong>Medicine</strong>
+          <span>Tablets, Capsules, Syrup</span>
+        </button>
+        <button type="button" class="model-btn" onclick="pickModel('Baby Care', this)">
+          <strong>Baby Care</strong>
+          <span>Diapers, Feeder, Cerelac</span>
+        </button>
+        <button type="button" class="model-btn" onclick="pickModel('Drip / IV', this)">
+          <strong>Drip / IV</strong>
+          <span>Normal Saline, Ringer, Set</span>
+        </button>
+        <button type="button" class="model-btn" onclick="pickModel('Syringe', this)">
+          <strong>Syringe</strong>
+          <span>3cc, 5cc, Bandage, Gloves</span>
+        </button>
+        <button type="button" class="model-btn" style="grid-column: span 2;" onclick="pickModel('General Item', this)">
+          <strong>General Item (Normal Samaan)</strong>
+          <span>Soap, Tissue, Balm, Daily Normal Item</span>
+        </button>
       </div>
 
-      <div class="card">
-        <div class="card-title">
-          <h2>Model Select Karein & Bill Banayein</h2>
-          <button class="btn btn-ghost" style="padding:4px 8px; font-size:0.7rem;" onclick="resetEntry()">Reset</button>
+      <div class="fast-box">
+        <div class="f-row">
+          <label>
+            <span>Naam</span>
+            <span class="opt-tag">Cash optional • Udhar zaroori</span>
+          </label>
+          <input type="text" id="itemName" placeholder="Cash: optional • Udhar: naam zaroori">
         </div>
 
-        <!-- 5 Clear Pharmacy / General Models -->
-        <div class="model-grid">
-          <button class="model-btn active" onclick="pickModel('Medicine', 'General Medicine', this)">
-            <strong>Medicine</strong>
-            <span>Tablets, Capsules, Syrup</span>
-          </button>
-          <button class="model-btn" onclick="pickModel('Baby Care', 'Baby Items', this)">
-            <strong>Baby Care</strong>
-            <span>Diapers, Feeder, Cerelac</span>
-          </button>
-          <button class="model-btn" onclick="pickModel('Drip / IV', 'Drip & Infusion', this)">
-            <strong>Drip / IV</strong>
-            <span>Normal Saline, Ringer, Set</span>
-          </button>
-          <button class="model-btn" onclick="pickModel('Syringe', 'Syringe & Surgicals', this)">
-            <strong>Syringe</strong>
-            <span>3cc, 5cc, Bandage, Gloves</span>
-          </button>
-          <button class="model-btn" style="grid-column: span 2;" onclick="pickModel('General Item', 'Normal Store Item', this)">
-            <strong>General Item (Normal Samaan)</strong>
-            <span>Soap, Tissue, Balm, Daily Normal Item</span>
-          </button>
-        </div>
-
-        <!-- Fast One-Tap Presets -->
-        <div class="preset-strip">
-          <button type="button" class="preset-chip" onclick="quickPreset('Panadol', 'Medicine', 50)">Panadol Rs.50</button>
-          <button type="button" class="preset-chip" onclick="quickPreset('Baby Item', 'Baby Care', 350)">Baby Rs.350</button>
-          <button type="button" class="preset-chip" onclick="quickPreset('Drip', 'Drip / IV', 180)">Drip Rs.180</button>
-          <button type="button" class="preset-chip" onclick="quickPreset('Syringe', 'Syringe', 40)">Syringe Rs.40</button>
-        </div>
-
-        <div class="fast-box">
-          <div class="f-row">
-            <label>
-              <span>Naam (Optional)</span>
-              <span class="opt-tag">Optional — dalna chaho to daal do</span>
-            </label>
-            <input type="text" id="itemName" placeholder="Optional: e.g. Panadol / Customer naam">
-          </div>
-
-          <div class="f-row">
-            <label><span>Quantity (+ / -)</span><span id="selectedModelLabel" style="color:var(--teal); font-weight:700;">Medicine</span></label>
-            <div class="qty-stepper">
-              <button type="button" class="step-btn minus" onclick="stepQty(-1)">−</button>
-              <input type="number" id="itemQty" class="qty-input" min="1" value="1" oninput="updateSummary()">
-              <button type="button" class="step-btn plus" onclick="stepQty(1)">+</button>
-            </div>
-          </div>
-
-          <div class="f-row">
-            <label><span>Price (Rs.)</span><span>Tap button ya type karein</span></label>
-            <input type="number" id="itemPrice" min="0" placeholder="Price Rs. (e.g. 50)" oninput="updateSummary()">
-            <div class="amt-chips">
-              <button type="button" class="amt-chip" onclick="setOrAddPrice(50, false)">Rs. 50</button>
-              <button type="button" class="amt-chip" onclick="setOrAddPrice(100, false)">Rs. 100</button>
-              <button type="button" class="amt-chip" onclick="setOrAddPrice(200, false)">Rs. 200</button>
-              <button type="button" class="amt-chip" onclick="setOrAddPrice(50, true)">+50</button>
-            </div>
+        <div class="f-row">
+          <label><span>Quantity (+ / -)</span><span id="selectedModelLabel" style="color:var(--vip); font-weight:700;">Medicine</span></label>
+          <div class="qty-stepper">
+            <button type="button" class="step-btn minus" onclick="stepQty(-1)">−</button>
+            <input type="number" id="itemQty" class="qty-input" min="1" value="1" oninput="updateSummary()">
+            <button type="button" class="step-btn plus" onclick="stepQty(1)">+</button>
           </div>
         </div>
 
-        <div class="sum-strip">
-          <div>
-            <small>Total Amount</small>
-            <strong class="c-teal" id="liveTotal">Rs. 0</strong>
+        <div class="f-row">
+          <label><span>Price (Rs.)</span><span>Tap button ya type karein</span></label>
+          <input type="number" id="itemPrice" min="0" placeholder="Price Rs." oninput="updateSummary()">
+          <div class="amt-chips">
+            <button type="button" class="amt-chip" onclick="setOrAddPrice(50, false)">Rs. 50</button>
+            <button type="button" class="amt-chip" onclick="setOrAddPrice(100, false)">Rs. 100</button>
+            <button type="button" class="amt-chip" onclick="setOrAddPrice(200, false)">Rs. 200</button>
+            <button type="button" class="amt-chip" onclick="setOrAddPrice(50, true)">+50</button>
           </div>
-          <div style="text-align:right;">
-            <small>Selected</small>
-            <strong style="font-size:0.84rem; color:var(--sky);" id="liveModelText">Medicine • 1x</strong>
-          </div>
-        </div>
-
-        <div class="pay-actions">
-          <button type="button" class="cash-btn" onclick="saveBill('Cash')">Cash</button>
-          <button type="button" class="udhar-btn" onclick="saveBill('Udhar')">Udhar</button>
         </div>
       </div>
 
-      <div class="card">
-        <div class="card-title">
-          <h2>Aaj Ki Entries (Cash & Udhar)</h2>
-        </div>
-        <div class="filter-row">
-          <button class="fl-btn active" onclick="setFilter('ALL', this)">Sab</button>
-          <button class="fl-btn" onclick="setFilter('Cash', this)">Cash</button>
-          <button class="fl-btn" onclick="setFilter('Udhar', this)">Udhar</button>
-        </div>
-        <div id="entriesList"></div>
+      <div class="sum-strip">
+        <div><small>Total Amount</small><strong class="c-vip" id="liveTotal">Rs. 0</strong></div>
+        <div style="text-align:right;"><small>Selected</small><strong style="font-size:0.8rem; color:var(--sky);" id="liveModelText">Medicine • 1x</strong></div>
       </div>
+
+      <div class="pay-actions">
+        <button type="button" class="cash-btn" onclick="saveBill('Cash')">Cash</button>
+        <button type="button" class="udhar-btn" onclick="saveBill('Udhar')">Udhar</button>
+      </div>
+    </div>
+
+    <!-- Vendor System -->
+    <div class="card">
+      <div class="card-title">
+        <h2>Vendor / Distributor System</h2>
+      </div>
+      <div class="f-row">
+        <input type="text" id="vendorName" placeholder="Vendor / Distributor naam">
+      </div>
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px; margin-bottom:8px;">
+        <input type="number" id="vendorAmt" min="0" placeholder="Bill Rs.">
+        <select id="vendorStatus">
+          <option value="Paid">Paid (Cash)</option>
+          <option value="Due">Vendor Udhar / Due</option>
+        </select>
+      </div>
+      <button type="button" class="btn btn-sky" style="width:100%;" onclick="saveVendorBill()">Vendor Entry Save Karein</button>
+    </div>
+
+    <!-- Calendar & Daily History -->
+    <div class="card">
+      <div class="card-title">
+        <h2>Calendar & Daily History</h2>
+      </div>
+      <div class="cal-bar">
+        <input type="date" id="historyDate" onchange="onDateChange()">
+        <button type="button" class="btn btn-ghost" onclick="jumpDays(0)">Aaj</button>
+        <button type="button" class="btn btn-ghost" onclick="jumpDays(-1)">Kal</button>
+      </div>
+
+      <div class="filter-row">
+        <button class="fl-btn active" onclick="setFilter('ALL', this)">Sab</button>
+        <button class="fl-btn" onclick="setFilter('Cash', this)">Cash</button>
+        <button class="fl-btn" onclick="setFilter('Udhar', this)">Udhar</button>
+        <button class="fl-btn" onclick="setFilter('Vendor', this)">Vendors</button>
+      </div>
+      <div id="historyList"></div>
     </div>
   </div>
 </div>
 
-<!-- Admin Modal -->
+<!-- Single Admin Modal -->
 <div class="modal-bg" id="adminModal">
   <div class="modal">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-      <strong style="color:var(--teal); font-size:0.95rem;">Pharmacy Admin Panel</strong>
-      <button class="btn btn-ghost" onclick="closeAdmin()">Band ✕</button>
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <strong style="color:var(--vip); font-size:0.9rem;">Admin Panel</strong>
+      <button class="btn btn-ghost" onclick="closeAdmin()">✕</button>
     </div>
 
     <div id="adminAuth">
-      <p style="font-size:0.8rem; color:var(--muted); margin-bottom:8px;">Admin password darj karein:</p>
-      <div style="display:flex; gap:8px;">
-        <input type="password" id="adminPass" placeholder="Admin password" onkeydown="if(event.key==='Enter') loginAdmin()">
-        <button class="btn btn-teal" onclick="loginAdmin()">Unlock</button>
+      <div style="display:flex; gap:6px;">
+        <input type="password" id="adminPass" placeholder="Password" onkeydown="if(event.key==='Enter') loginAdmin()">
+        <button class="btn btn-vip" onclick="loginAdmin()">Unlock</button>
       </div>
-      <p id="adminErr" style="color:var(--rose); font-size:0.75rem; margin-top:6px; display:none;">Ghalat password!</p>
+      <p id="adminErr" style="color:var(--rose); font-size:0.72rem; margin-top:6px; display:none;">Ghalat password</p>
     </div>
 
     <div id="adminControls" style="display:none;">
       <div class="tabs">
-        <button class="tab active" onclick="switchTab('pTimer', this)">24h Timer, Lock & Months</button>
+        <button class="tab active" onclick="switchTab('pTimer', this)">Timer & Lock</button>
         <button class="tab" onclick="switchTab('pName', this)">Shop Name</button>
-        <button class="tab" onclick="switchTab('pUdhar', this)">Udhar & Entries</button>
-        <button class="tab" onclick="switchTab('pSec', this)">Password & Backup</button>
+        <button class="tab" onclick="switchTab('pData', this)">Udhar & Vendor</button>
+        <button class="tab" onclick="switchTab('pSec', this)">Pass & Backup</button>
       </div>
 
       <div id="pTimer" class="pane active">
         <div class="ctrl-card">
-          <strong style="color:var(--teal); font-size:0.86rem; display:block; margin-bottom:4px;">24-Hour Timer & Lock / Unlock</strong>
-          <p style="font-size:0.74rem; color:var(--muted); margin-bottom:10px;" id="adminTimerInfo">Remaining: --:--:--</p>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button class="btn btn-emerald" onclick="start24h()">24h Timer Start / Renew</button>
-                     <button class="btn btn-rose" onclick="doLock()">Lock Now</button>
-            <button class="btn btn-sky" onclick="doUnlock()">Unlock Now</button>
+          <p style="font-size:0.72rem; color:var(--muted); margin-bottom:8px;" id="adminTimerInfo">Remaining: --:--:--</p>
+          <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
+            <button class="btn btn-emerald" onclick="start24h()">24h Timer Start</button>
+            <button class="btn btn-rose" onclick="doLock()">Lock</button>
+            <button class="btn btn-sky" onclick="doUnlock()">Unlock</button>
           </div>
-        </div>
-
-        <div class="ctrl-card">
-          <strong style="color:var(--teal); font-size:0.86rem; display:block; margin-bottom:8px;">Months (+/-) & Status</strong>
-          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
-            <button class="btn btn-emerald" onclick="addMonths(1)">+1 Month (+30d)</button>
-            <button class="btn btn-amber" onclick="addMonths(-1)">-1 Month (-30d)</button>
-            <button class="btn btn-emerald" onclick="addMonths(2)">+2 Months (+60d)</button>
+          <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
+            <button class="btn btn-emerald" onclick="addMonths(1)">+1 Month</button>
+            <button class="btn btn-amber" onclick="addMonths(-1)">-1 Month</button>
+            <button class="btn btn-emerald" onclick="addMonths(2)">+2 Months</button>
           </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button class="btn btn-sky" onclick="setActive(true)">Subscription ON</button>
-            <button class="btn btn-rose" onclick="setActive(false)">Subscription OFF</button>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn btn-sky" onclick="setActive(true)">Sub ON</button>
+            <button class="btn btn-rose" onclick="setActive(false)">Sub OFF</button>
           </div>
         </div>
       </div>
 
       <div id="pName" class="pane">
         <div class="ctrl-card">
-          <strong style="color:var(--teal); font-size:0.86rem; display:block; margin-bottom:8px;">Pharmacy Name Change</strong>
-          <div class="f-row">
-            <label>Name</label>
-            <input type="text" id="editName" placeholder="e.g. Al-Shifa Medical Store">
-          </div>
-          <div class="f-row">
-            <label>Subtitle</label>
-            <input type="text" id="editSub" placeholder="e.g. Medicine • Baby Care • Drip • Syringe">
-          </div>
-          <div style="display:flex; gap:8px; margin-top:8px;">
-            <button class="btn btn-emerald" onclick="saveName()">Save Name</button>
-            <button class="btn btn-ghost" onclick="resetName()">Default Name</button>
+          <div class="f-row"><label>Name</label><input type="text" id="editName"></div>
+          <div class="f-row"><label>Subtitle</label><input type="text" id="editSub"></div>
+          <div style="display:flex; gap:6px; margin-top:6px;">
+            <button class="btn btn-emerald" onclick="saveName()">Save</button>
+            <button class="btn btn-ghost" onclick="resetName()">Default</button>
           </div>
         </div>
       </div>
 
-      <div id="pUdhar" class="pane">
-        <div id="adminEntriesList"></div>
+      <div id="pData" class="pane">
+        <div id="adminDataList"></div>
       </div>
 
       <div id="pSec" class="pane">
         <div class="ctrl-card">
-          <div style="display:flex; gap:8px; margin-bottom:10px;">
-            <input type="text" id="newPass" placeholder="Naya admin password">
-            <button class="btn btn-sky" onclick="changePass()">Save Pass</button>
+          <div style="display:flex; 
+                  <div id="pName" class="pane">
+        <div class="ctrl-card">
+          <div class="f-row"><label>Name</label><input type="text" id="editName"></div>
+          <div class="f-row"><label>Subtitle</label><input type="text" id="editSub"></div>
+          <div style="display:flex; gap:6px; margin-top:6px;">
+            <button class="btn btn-emerald" onclick="saveName()">Save</button>
+            <button class="btn btn-ghost" onclick="resetName()">Default</button>
           </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        </div>
+      </div>
+
+      <div id="pData" class="pane">
+        <div id="adminDataList"></div>
+      </div>
+
+      <div id="pSec" class="pane">
+        <div class="ctrl-card">
+          <div style="display:flex; gap:6px; margin-bottom:8px;">
+            <input type="text" id="newPass" placeholder="New password">
+            <button class="btn btn-sky" onclick="changePass()">Save</button>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
             <button class="btn btn-emerald" onclick="backupData()">Backup (.JSON)</button>
-            <button class="btn btn-rose" onclick="wipeAll()">Reset Entries</button>
+            <button class="btn btn-rose" onclick="wipeAll()">Wipe All</button>
           </div>
         </div>
       </div>
     </div>
   </div>
 </div>
-<script>
+    <script>
   const DEF_PASS = "12345678910";
-  const DEF_NAME = "PHARMACY FAST TAP POS";
+  const DEF_NAME = "VIP MEDICAL STORE POS";
   const DEF_SUB = "Medicine • Baby Care • Drip • Syringe • General";
   const H24 = 24 * 60 * 60 * 1000;
   const MO = 30 * 24 * 60 * 60 * 1000;
 
+  function todayStr(offsetDays = 0) {
+    const d = new Date();
+    d.setDate(d.getDate() + offsetDays);
+    return d.toISOString().slice(0, 10);
+  }
+
   let curModel = "Medicine";
   let curFilter = "ALL";
+  let selectedDate = todayStr(0);
 
-  let app = JSON.parse(localStorage.getItem("pharm_fast_tap_v2")) || {
+  let app = JSON.parse(localStorage.getItem("vip_medical_pos_v1")) || {
     pass: DEF_PASS,
     name: DEF_NAME,
     sub: DEF_SUB,
     subActive: true,
     locked: false,
     expiresAt: Date.now() + H24,
-    entries: []
+    sales: [],
+    vendors: []
   };
 
   function saveState() {
-    localStorage.setItem("pharm_fast_tap_v2", JSON.stringify(app));
+    localStorage.setItem("vip_medical_pos_v1", JSON.stringify(app));
     renderAll();
-  }
-
-  function setViewMode(mode) {
-    const frame = document.getElementById("deviceFrame");
-    document.getElementById("btnMobile").classList.toggle("active", mode === "mobile");
-    document.getElementById("btnCard").classList.toggle("active", mode !== "mobile");
-    if (mode === "mobile") frame.classList.add("mobile-mode");
-    else frame.classList.remove("mobile-mode");
-  }
-
-  function openAdminDirect() {
-    openAdmin();
-    document.getElementById("adminPass").value = app.pass || DEF_PASS;
-    loginAdmin();
-  }
-
-  function previewLockScreen() {
-    doLock();
   }
 
   function applyBranding() {
@@ -528,11 +492,10 @@
   function saveName() {
     const nn = document.getElementById("editName").value.trim();
     const ns = document.getElementById("editSub").value.trim();
-    if (!nn) return alert("Naam darj karein.");
+    if (!nn) return;
     app.name = nn;
     if (ns) app.sub = ns;
     saveState();
-    alert("Naam save ho gaya.");
   }
 
   function resetName() {
@@ -557,7 +520,6 @@
   }
 
   function updateClockAndLock() {
-    document.getElementById("clockNow").textContent = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
     const locked = isLocked();
     const overlay = document.getElementById("lockOverlay");
     const chip = document.getElementById("timerChip");
@@ -565,43 +527,31 @@
 
     if (locked) {
       overlay.classList.add("active");
-      chip.textContent = "Locked • Subscription Off";
+      chip.textContent = "Locked";
       chip.classList.add("locked");
       if (info) info.textContent = "Status: LOCKED • 03231224080 پر میسج کریں فار اپ گریڈ";
     } else {
       overlay.classList.remove("active");
       chip.classList.remove("locked");
       const left = fmtLeft((app.expiresAt || (Date.now() + H24)) - Date.now());
-      chip.textContent = `Timer: ${left} • Active`;
-      if (info) info.textContent = `Remaining: ${left} • Subscription Active`;
+      chip.textContent = `Timer: ${left}`;
+      if (info) info.textContent = `Remaining: ${left}`;
     }
   }
   setInterval(updateClockAndLock, 1000);
   updateClockAndLock();
 
-  function pickModel(modelName, _hint, btn) {
-    curModel = modelName;
+  function pickModel(model, btn) {
+    curModel = model;
     document.querySelectorAll(".model-btn").forEach(b => b.classList.remove("active"));
     if (btn) btn.classList.add("active");
-    document.getElementById("selectedModelLabel").textContent = modelName;
-    updateSummary();
-  }
-
-  function quickPreset(name, model, price) {
-    curModel = model;
     document.getElementById("selectedModelLabel").textContent = model;
-    document.querySelectorAll(".model-btn").forEach(b => {
-      b.classList.toggle("active", b.querySelector("strong").textContent.startsWith(model.split(" ")[0]));
-    });
-    document.getElementById("itemName").value = name;
-    document.getElementById("itemPrice").value = price;
     updateSummary();
   }
 
   function stepQty(delta) {
     const inp = document.getElementById("itemQty");
-    const next = Math.max(1, (parseInt(inp.value, 10) || 1) + delta);
-    inp.value = next;
+    inp.value = Math.max(1, (parseInt(inp.value, 10) || 1) + delta);
     updateSummary();
   }
 
@@ -632,12 +582,19 @@
     const qty = Math.max(1, parseInt(document.getElementById("itemQty").value, 10) || 1);
     const price = parseFloat(document.getElementById("itemPrice").value) || 0;
     if (price <= 0) return alert("Price darj karein.");
-    const customName = document.getElementById("itemName").value.trim();
-    const label = customName ? customName : curModel;
-    const total = Math.round(qty * price);
 
-    app.entries.unshift({
+    const rawName = document.getElementById("itemName").value.trim();
+    if (mode === "Udhar" && !rawName) {
+      return alert("Udhar ke liye naam likhna zaroori hai.");
+    }
+
+    const label = rawName ? rawName : curModel;
+    const total = Math.round(qty * price);
+    const dStr = todayStr(0);
+
+    app.sales.unshift({
       id: Date.now(),
+      date: dStr,
       time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
       model: curModel,
       label,
@@ -646,77 +603,149 @@
       total,
       mode
     });
+    selectedDate = dStr;
+    document.getElementById("historyDate").value = dStr;
     resetEntry();
     saveState();
+  }
+
+  function saveVendorBill() {
+    if (isLocked()) return alert("آپ کی سبسکرپشن ختم ہو گئی ہے، 03231224080 پر میسج کریں فار اپ گریڈ۔");
+    const vName = document.getElementById("vendorName").value.trim() || "Medical Distributor";
+    const amt = parseFloat(document.getElementById("vendorAmt").value) || 0;
+    const status = document.getElementById("vendorStatus").value;
+    if (amt <= 0) return alert("Vendor bill amount darj karein.");
+    const dStr = todayStr(0);
+
+    app.vendors.unshift({
+      id: Date.now(),
+      date: dStr,
+      time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+      vendor: vName,
+      total: Math.round(amt),
+      status
+    });
+    document.getElementById("vendorName").value = "";
+    document.getElementById("vendorAmt").value = "";
+    selectedDate = dStr;
+    document.getElementById("historyDate").value = dStr;
+    saveState();
+  }
+
+  function onDateChange() {
+    selectedDate = document.getElementById("historyDate").value || todayStr(0);
+    renderAll();
+  }
+
+  function jumpDays(offset) {
+    selectedDate = todayStr(offset);
+    document.getElementById("historyDate").value = selectedDate;
+    renderAll();
   }
 
   function setFilter(f, btn) {
     curFilter = f;
     document.querySelectorAll(".fl-btn").forEach(b => b.classList.remove("active"));
     btn.classList.add("active");
-    renderEntries();
+    renderHistory();
   }
 
-  function renderEntries() {
-    const box = document.getElementById("entriesList");
-    const rows = curFilter === "ALL" ? app.entries : app.entries.filter(e => e.mode === curFilter);
-    if (!rows.length) {
-      box.innerHTML = `<p style="color:var(--muted); font-size:0.78rem; text-align:center; padding:10px;">Koi entry nahi hai</p>`;
+  function renderHistory() {
+    const box = document.getElementById("historyList");
+    const daySales = app.sales.filter(s => s.date === selectedDate);
+    const dayVendors = app.vendors.filter(v => v.date === selectedDate);
+
+    let combined = [];
+    if (curFilter === "ALL" || curFilter === "Cash" || curFilter === "Udhar") {
+      daySales
+        .filter(s => curFilter === "ALL" ? true : s.mode === curFilter)
+        .forEach(s => combined.push({ kind: "sale", id: s.id, title: `${s.label} (${s.qty}x)`, sub: `${s.model} • ${s.time}`, amt: s.total, tag: s.mode, cls: s.mode === "Cash" ? "p-cash" : "p-udhar" }));
+    }
+    if (curFilter === "ALL" || curFilter === "Vendor") {
+      dayVendors.forEach(v => combined.push({ kind: "vendor", id: v.id, title: `Vendor: ${v.vendor}`, sub: `${v.status} • ${v.time}`, amt: v.total, tag: "Vendor", cls: "p-vendor" }));
+    }
+
+    if (!combined.length) {
+      box.innerHTML = `<p style="color:var(--muted); font-size:0.74rem; text-align:center; padding:8px;">${selectedDate} ke liye koi record nahi</p>`;
       return;
     }
-    box.innerHTML = rows.map(e => {
-      const pCls = e.mode === "Cash" ? "p-cash" : "p-udhar";
-      return `
-        <div class="entry-row">
-          <div>
-            <strong>${e.label} (${e.qty}x)</strong>
-            <span>${e.model} • ${e.time}</span><br>
-            <span class="pill ${pCls}">${e.mode}</span>
-          </div>
-          <div style="text-align:right;">
-            <strong>Rs. ${e.total.toLocaleString()}</strong>
-            <span>@ Rs. ${e.price.toLocaleString()}</span><br>
-            <button class="btn btn-ghost" style="padding:2px 6px; font-size:0.66rem; color:var(--rose); margin-top:3px;" onclick="delEntry(${e.id})">✕</button>
-          </div>
+
+    box.innerHTML = combined.map(it => `
+      <div class="row-item">
+        <div>
+          <strong>${it.title}</strong>
+          <span>${it.sub}</span><br>
+          <span class="pill ${it.cls}">${it.tag}</span>
         </div>
-      `;
-    }).join("");
+        <div style="text-align:right;">
+          <strong>Rs. ${it.amt.toLocaleString()}</strong>
+          <button class="btn btn-ghost" style="padding:2px 6px; font-size:0.64rem; color:var(--rose); margin-top:2px;" onclick="delRecord('${it.kind}', ${it.id})">✕</button>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  function delRecord(kind, id) {
+    if (kind === "sale") app.sales = app.sales.filter(x => x.id !== id);
+    else app.vendors = app.vendors.filter(x => x.id !== id);
+    saveState();
   }
 
   function renderAll() {
     applyBranding();
-    let totalAll = 0, cashAll = 0, udharAll = 0;
-    app.entries.forEach(e => {
-      totalAll += e.total;
-      if (e.mode === "Cash") cashAll += e.total;
-      else udharAll += e.total;
-    });
-    document.getElementById("kTotal").textContent = "Rs. " + totalAll.toLocaleString();
-    document.getElementById("kCash").textContent = "Rs. " + cashAll.toLocaleString();
-    document.getElementById("kUdhar").textContent = "Rs. " + udharAll.toLocaleString();
-    document.getElementById("kCount").textContent = String(app.entries.length);
-    renderEntries();
+    document.getElementById("activeDateChip").textContent = `Date: ${selectedDate}`;
 
-    const adminList = document.getElementById("adminEntriesList");
-    adminList.innerHTML = app.entries.length ? app.entries.map(e => `
-      <div class="entry-row">
-        <div><strong>${e.label}</strong> <span>(${e.mode} • Rs. ${e.total.toLocaleString()})</span></div>
-        ${e.mode === "Udhar"
-          ? `<button class="btn btn-emerald" style="padding:4px 8px; font-size:0.7rem;" onclick="markCash(${e.id})">Cash Kiya</button>`
-          : `<span class="pill p-cash">Cash</span>`}
+    const daySales = app.sales.filter(s => s.date === selectedDate);
+    const dayVendors = app.vendors.filter(v => v.date === selectedDate);
+
+    let totalSale = 0, cashSale = 0, udharSale = 0, vendorSum = 0;
+    daySales.forEach(s => {
+      totalSale += s.total;
+      if (s.mode === "Cash") cashSale += s.total;
+      else udharSale += s.total;
+    });
+    dayVendors.forEach(v => vendorSum += v.total);
+
+    document.getElementById("kTotal").textContent = "Rs. " + totalSale.toLocaleString();
+    document.getElementById("kCash").textContent = "Rs. " + cashSale.toLocaleString();
+    document.getElementById("kUdhar").textContent = "Rs. " + udharSale.toLocaleString();
+    document.getElementById("kVendor").textContent = "Rs. " + vendorSum.toLocaleString();
+
+    renderHistory();
+
+    const adminBox = document.getElementById("adminDataList");
+    const udharRows = app.sales.filter(s => s.mode === "Udhar");
+    adminBox.innerHTML = `
+      <div class="ctrl-card">
+        <strong style="color:var(--rose); font-size:0.78rem; display:block; margin-bottom:6px;">Customer Udhar (${udharRows.length})</strong>
+        ${udharRows.length ? udharRows.map(u => `
+          <div class="row-item">
+            <div><strong>${u.label}</strong><span>${u.date} • Rs. ${u.total.toLocaleString()}</span></div>
+            <button class="btn btn-emerald" onclick="markSaleCash(${u.id})">Cash</button>
+          </div>
+        `).join("") : `<p style="color:var(--muted); font-size:0.72rem;">Koi udhar nahi</p>`}
       </div>
-    `).join("") : `<p style="color:var(--muted); font-size:0.78rem;">Koi entry nahi</p>`;
+      <div class="ctrl-card">
+        <strong style="color:var(--sky); font-size:0.78rem; display:block; margin-bottom:6px;">Vendor Bills (${app.vendors.length})</strong>
+        ${app.vendors.length ? app.vendors.map(v => `
+          <div class="row-item">
+            <div><strong>${v.vendor}</strong><span>${v.date} • ${v.status} • Rs. ${v.total.toLocaleString()}</span></div>
+            ${v.status === "Due" ? `<button class="btn btn-sky" onclick="markVendorPaid(${v.id})">Paid</button>` : `<span class="pill p-cash">Paid</span>`}
+          </div>
+        `).join("") : `<p style="color:var(--muted); font-size:0.72rem;">Koi vendor bill nahi</p>`}
+      </div>
+    `;
     updateClockAndLock();
   }
 
-  function markCash(id) {
-    const it = app.entries.find(x => x.id === id);
-    if (it) { it.mode = "Cash"; saveState(); }
+  function markSaleCash(id) {
+    const s = app.sales.find(x => x.id === id);
+    if (s) { s.mode = "Cash"; saveState(); }
   }
 
-  function delEntry(id) {
-    app.entries = app.entries.filter(x => x.id !== id);
-    saveState();
+  function markVendorPaid(id) {
+    const v = app.vendors.find(x => x.id === id);
+    if (v) { v.status = "Paid"; saveState(); }
   }
 
   function openAdmin() {
@@ -749,14 +778,7 @@
     btn.classList.add("active");
   }
 
-  function start24h() {
-    app.subActive = true;
-    app.locked = false;
-    app.expiresAt = Date.now() + H24;
-    saveState();
-    alert("24-hour timer start/renew ho gaya.");
-  }
-
+  function start24h() { app.subActive = true; app.locked = false; app.expiresAt = Date.now() + H24; saveState(); }
   function addMonths(m) {
     const base = Math.max(Date.now(), app.expiresAt || Date.now());
     const next = base + (m * MO);
@@ -764,9 +786,7 @@
     app.subActive = next > Date.now();
     app.locked = next <= Date.now();
     saveState();
-    alert(m > 0 ? `+${m} month add kar diya gaya.` : `${m} month minus kar diya gaya.`);
   }
-
   function doLock() { app.locked = true; saveState(); }
   function doUnlock() {
     app.locked = false;
@@ -776,38 +796,34 @@
   }
   function setActive(on) {
     app.subActive = on;
-    if (on) {
-      app.locked = false;
-      if (!app.expiresAt || Date.now() >= app.expiresAt) app.expiresAt = Date.now() + H24;
-    }
+    if (on) { app.locked = false; if (!app.expiresAt || Date.now() >= app.expiresAt) app.expiresAt = Date.now() + H24; }
     saveState();
   }
-
   function changePass() {
     const np = document.getElementById("newPass").value.trim();
     if (!np) return;
     app.pass = np;
     document.getElementById("newPass").value = "";
     saveState();
-    alert("Password update ho gaya.");
   }
-
   function backupData() {
     const blob = new Blob([JSON.stringify(app, null, 2)], { type: "application/json" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = "Pharmacy_Fast_Tap_POS.json";
+    a.download = "VIP_Medical_POS_Backup.json";
     a.click();
   }
-
   function wipeAll() {
-    if (!confirm("Saari entries reset karein?")) return;
-    app.entries = [];
+    if (!confirm("Saara data reset karein?")) return;
+    app.sales = [];
+    app.vendors = [];
     saveState();
   }
 
+  document.getElementById("historyDate").value = selectedDate;
   updateSummary();
   renderAll();
 </script>
 </body>
-</html>
+  </html>
+    
