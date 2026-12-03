@@ -127,7 +127,7 @@
   </div>
   <div class="top-r">
     <span class="pill" id="clk">24h: 23:59:59</span>
-    <button class="btn b-gh" onclick="openAdm()">Admin (1–10)</button>
+    <button class="btn b-gh" onclick="openAdm()">Admin Panel</button>
   </div>
 </div>
 
@@ -192,9 +192,9 @@
     </div>
 
     <div id="admLogin">
-      <p style="font-size:0.78rem; color:var(--mut); margin-bottom:8px;">Password: <strong>12345678910</strong></p>
+      <p style="font-size:0.78rem; color:var(--mut); margin-bottom:8px;">Admin access ke liye password darj karein:</p>
       <div style="display:flex; gap:8px;">
-        <input type="password" id="admPw" placeholder="1 to 10 password" onkeydown="if(event.key==='Enter') unlockAdm()">
+        <input type="password" id="admPw" placeholder="Admin password" onkeydown="if(event.key==='Enter') unlockAdm()">
         <button class="btn b-teal" onclick="unlockAdm()">Kholein</button>
       </div>
       <p id="admErr" style="color:var(--red); font-size:0.74rem; margin-top:6px; display:none;">Ghalat password!</p>
@@ -323,7 +323,7 @@
         <td>Rs.${r.amt.toLocaleString()}</td>
         <td>${r.paid ? '<span class="bdg bg-c">Wasool</span>' : `<button class="btn b-grn" style="padding:3px 7px; font-size:0.7rem;" onclick="payU(${r.id})">Wasool</button>`}</td>
       </tr>
-    `).join("") : `<tr><td colspan="4" style="text-align:center; color:var(--mut);">Koi udhaar baqi nahi</td></tr>`;
+    `).join("") : `<tr><td colspan="4" style="text-align:center; color:var(--muted);">Koi udhaar baqi nahi</td></tr>`;
   }
 
   function payU(id) {
